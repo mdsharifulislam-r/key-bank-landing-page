@@ -30,16 +30,17 @@ const footer = {
       {
         title: "Support",
         links: [
-          { label: "Help center", href: "#faq" },
-          { label: "Contact", href: "#contact" },
+          { label: "Support center", href: "/support" },
+          { label: "Help center", href: "/support#faq" },
           { label: site.email, href: `mailto:${site.email}` },
         ],
       },
       {
         title: "Legal",
         links: [
-          { label: "Privacy", href: "/privacy" },
-          { label: "Terms", href: "/terms" },
+          { label: "Privacy Policy", href: "/privacy" },
+          { label: "Terms & Conditions", href: "/terms" },
+          { label: "Delete account", href: "/account-deletion" },
         ],
       },
     ],
@@ -76,16 +77,17 @@ const footer = {
       {
         title: "الدعم",
         links: [
-          { label: "مركز المساعدة", href: "#faq" },
-          { label: "تواصل معنا", href: "#contact" },
+          { label: "مركز الدعم", href: "/support" },
+          { label: "مركز المساعدة", href: "/support#faq" },
           { label: site.email, href: `mailto:${site.email}` },
         ],
       },
       {
         title: "قانوني",
         links: [
-          { label: "الخصوصية", href: "/privacy" },
-          { label: "الشروط", href: "/terms" },
+          { label: "سياسة الخصوصية", href: "/privacy" },
+          { label: "الشروط والأحكام", href: "/terms" },
+          { label: "حذف الحساب", href: "/account-deletion" },
         ],
       },
     ],
@@ -122,16 +124,17 @@ const footer = {
       {
         title: "Assistance",
         links: [
-          { label: "Centre d'aide", href: "#faq" },
-          { label: "Contact", href: "#contact" },
+          { label: "Centre d'assistance", href: "/support" },
+          { label: "Centre d'aide", href: "/support#faq" },
           { label: site.email, href: `mailto:${site.email}` },
         ],
       },
       {
         title: "Mentions",
         links: [
-          { label: "Confidentialité", href: "/privacy" },
-          { label: "Conditions", href: "/terms" },
+          { label: "Politique de confidentialité", href: "/privacy" },
+          { label: "Conditions générales", href: "/terms" },
+          { label: "Supprimer le compte", href: "/account-deletion" },
         ],
       },
     ],

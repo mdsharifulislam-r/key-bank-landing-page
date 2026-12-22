@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { getNavigation } from "@/data/navigation";
 import { localeNames, locales, type Locale } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+import { cn, localizeHref } from "@/lib/utils";
 
 export function Navbar({ locale }: { locale: Locale }) {
   const copy = getNavigation(locale);
@@ -60,7 +60,7 @@ export function Navbar({ locale }: { locale: Locale }) {
           {copy.items.map((item) => (
             <a
               key={item.href}
-              href={item.href}
+              href={localizeHref(locale, item.href)}
               className="rounded-full px-3 py-2 text-sm font-medium text-navy/80 transition hover:bg-cream hover:text-navy"
             >
               {item.label}
@@ -95,7 +95,7 @@ export function Navbar({ locale }: { locale: Locale }) {
             {copy.items.map((item) => (
               <li key={item.href}>
                 <a
-                  href={item.href}
+                  href={localizeHref(locale, item.href)}
                   className="flex min-h-12 items-center rounded-2xl px-3 text-base font-medium text-navy"
                   onClick={() => setOpen(false)}
                 >

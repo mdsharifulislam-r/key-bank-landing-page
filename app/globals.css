@@ -28,32 +28,125 @@ h4 {
   outline-offset: 3px;
 }
 
-.legal-html :where(h1, h2, h3, h4) {
-  margin-top: 1.5rem;
+.legal-html > :first-child {
+  margin-top: 0;
+}
+
+.legal-html :where(h2) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(15, 16, 51, 0.08);
+  scroll-margin-top: 7rem;
+  color: #0f1033;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.legal-html > h2:first-child,
+.legal-html > p:first-child + h2 {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.legal-html .legal-num {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.75rem;
+  background: #fbf3e2;
+  color: #7c5c0f;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.legal-html :where(h1, h3, h4) {
+  margin-top: 1.75rem;
+  scroll-margin-top: 7rem;
   color: #0f1033;
   font-weight: 700;
 }
 
-.legal-html :where(p, ul, ol) {
-  margin-top: 0.75rem;
+.legal-html :where(p, ul, ol, .legal-table) {
+  margin-top: 0.85rem;
 }
 
 .legal-html :where(ul, ol) {
   padding-inline-start: 1.25rem;
 }
 
+.legal-html li + li {
+  margin-top: 0.4rem;
+}
+
 .legal-html ul {
   list-style: disc;
+}
+
+.legal-html ul li::marker {
+  color: #c9961b;
 }
 
 .legal-html ol {
   list-style: decimal;
 }
 
+.legal-html strong {
+  color: #0f1033;
+  font-weight: 600;
+}
+
 .legal-html a {
   color: #5c4410;
+  font-weight: 500;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-color: rgba(201, 150, 27, 0.5);
+  text-underline-offset: 3px;
+}
+
+.legal-html a:hover {
+  text-decoration-color: #c9961b;
+}
+
+.legal-html .legal-table {
+  overflow-x: auto;
+  border: 1px solid rgba(15, 16, 51, 0.08);
+  border-radius: 1rem;
+}
+
+.legal-html table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.legal-html th {
+  background: #f6f6f8;
+  color: #0f1033;
+  font-weight: 600;
+  text-align: start;
+}
+
+.legal-html :where(th, td) {
+  padding: 0.75rem 1rem;
+  vertical-align: top;
+}
+
+.legal-html tbody tr + tr td {
+  border-top: 1px solid rgba(15, 16, 51, 0.06);
+}
+
+.legal-html td:first-child {
+  color: #0f1033;
+  font-weight: 500;
 }
 
 .dot-grid {

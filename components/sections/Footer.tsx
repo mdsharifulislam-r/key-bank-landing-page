@@ -1,6 +1,7 @@
 import { Logo } from "@/components/ui/Logo";
 import { getFooter } from "@/data/footer";
 import type { Locale } from "@/lib/i18n";
+import { localizeHref } from "@/lib/utils";
 
 export function Footer({ locale }: { locale: Locale }) {
   const copy = getFooter(locale);
@@ -16,9 +17,11 @@ export function Footer({ locale }: { locale: Locale }) {
             <a className="block hover:text-primary-300" href={`mailto:${copy.email}`}>
               {copy.email}
             </a>
-            <a className="block hover:text-primary-300" href={copy.phoneHref}>
-              {copy.phone}
-            </a>
+            {copy.phone ? (
+              <a className="block hover:text-primary-300" href={copy.phoneHref}>
+                {copy.phone}
+              </a>
+            ) : null}
           </div>
           <ul className="mt-6 flex items-center gap-3">
             {copy.socials.map((social) => (
@@ -44,8 +47,8 @@ export function Footer({ locale }: { locale: Locale }) {
                 {column.links.map((link) => (
                   <li key={link.label}>
                     <a
-                      href={link.href}
-                      className="text-sm text-white/70 transition hover:text-primary-300"
+                      href={localizeHref(locale, link.href)}
+                      className="text-sm text-white/70 transition [overflow-wrap:anywhere] hover:text-primary-300"
                       {...(link.href.startsWith("http")
                         ? { target: "_blank", rel: "noopener noreferrer" }
                         : {})}
