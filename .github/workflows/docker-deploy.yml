@@ -1,0 +1,135 @@
+# Build → push to Docker Hub → update the landing container on the EC2 box (via SSM).
+#
+# Repo secrets (Settings → Secrets and variables → Actions → Secrets):
+#   DOCKERHUB_TOKEN                              Docker Hub access token (push)
+#   AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY    IAM user with ssm:SendCommand + ssm:GetCommandInvocation
+#   EC2_INSTANCE_ID                              i-...  (terraform output instance_id)
+# Without the AWS/EC2 secrets the image is still built and pushed; the deploy job is skipped.
+#
+# Optional repo variables (… → Variables) — baked into the image at build time:
+#   NEXT_PUBLIC_SITE_URL   default https://keybankmena.com
+#
+# The EC2 docker-compose.yml (backend repo, infra/terraform-ec2) must already define
+# the `landing` service — deploy the backend once before the first frontend deploy.
+
+name: 'CI/CD — Landing page (Docker → EC2)'
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-landing
+  cancel-in-progress: false
+
+env:
+  DOCKERHUB_USERNAME: shariful1234
+  IMAGE_NAME: keybank-landing-page
+  SERVICE: landing
+  TAG_VAR: LANDING_IMAGE_TAG
+  AWS_REGION: ap-south-1
+  APP_DIR: /opt/key-bank-mena
+
+jobs:
+  build-push:
+    name: Build & push image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Docker Hub token
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "::error::Set the DOCKERHUB_TOKEN repository secret."
+            exit 1
+          fi
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://keybankmena.com' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Update container on EC2 (SSM)
+    runs-on: ubuntu-latest
+    needs: build-push
+    steps:
+      - name: Check deploy secrets
+        id: check
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          EC2_INSTANCE_ID: ${{ secrets.EC2_INSTANCE_ID }}
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$EC2_INSTANCE_ID" ]; then
+            echo "::warning::AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / EC2_INSTANCE_ID not set — image pushed, deploy skipped."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.check.outputs.ok == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: SSM — pull & restart ${{ env.SERVICE }}
+        if: steps.check.outputs.ok == 'true'
+        env:
+          INSTANCE_ID: ${{ secrets.EC2_INSTANCE_ID }}
+          IMAGE_TAG: sha-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 <<'PY'
+          import json, os
+          svc, tag_var, tag, app_dir = os.environ["SERVICE"], os.environ["TAG_VAR"], os.environ["IMAGE_TAG"], os.environ["APP_DIR"]
+          cmd = "\n".join([
+            "set -euo pipefail",
+            f"cd {app_dir}",
+            "test -f .env.compose",
+            f"if ! docker compose --env-file .env.compose config --services | grep -qx {svc}; then "
+            f"echo 'Service {svc} is not in {app_dir}/docker-compose.yml — deploy the backend EC2 workflow first.' >&2; exit 1; fi",
+            # Pin the deployed tag so later backend deploys (compose up) keep this version.
+            f"grep -v '^{tag_var}=' .env.compose > .env.compose.new || true",
+            f"echo '{tag_var}={tag}' >> .env.compose.new",
+            "mv .env.compose.new .env.compose",
+            f"docker compose --env-file .env.compose pull {svc}",
+            f"docker compose --env-file .env.compose up -d --no-deps {svc}",
+            "docker image prune -f",
+            f"docker compose --env-file .env.compose ps {svc}",
+          ])
+          open("/tmp/ssm-params.json", "w").write(json.dumps({"commands": [cmd]}))
+          PY
+
+          COMMAND_ID=$(aws ssm send-command \
+            --instance-ids "$INSTANCE_ID" \
+            --document-name "AWS-RunShellScript" \
+            --comment "${SERVICE} deploy ${GITHUB_SHA::7}" \
+            --parameters file:///tmp/ssm-params.json \
+            --query 'Command.CommandId' --output text)
+
+          aws ssm wait command-executed --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" || true
+          STATUS=$(aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" --query 'Status' --output text)
+          echo "SSM status: $STATUS"
+          aws ssm get-command-invocation --command-id "$COMMAND_ID" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent,StandardErrorContent]' --output text
+          test "$STATUS" = "Success"

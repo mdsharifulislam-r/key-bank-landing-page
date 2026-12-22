@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.git
+.github
+.vercel
+.env*
+*.tsbuildinfo
+Dockerfile
+.dockerignore
+README.md
+AGENTS.md
