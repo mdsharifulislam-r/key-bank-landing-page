@@ -1,8 +1,9 @@
 import { cacheLife } from "next/cache";
 import type { Locale } from "@/lib/i18n";
+import { sanitizeHtml } from "@/lib/sanitize";
 import { translateHtml, translateTexts } from "@/lib/translate";
 
-const apiBase = (process.env.KEYBANK_API_URL ?? "http://10.10.26.164:5001/api/v1").replace(
+export const apiBase = (process.env.KEYBANK_API_URL ?? "https://api.keybankmena.com/api/v1").replace(
   /\/$/,
   "",
 );
@@ -34,7 +35,7 @@ function authHeaders(): HeadersInit {
   return headers;
 }
 
-async function apiGet<T>(path: string): Promise<T | null> {
+export async function apiGet<T>(path: string): Promise<T | null> {
   try {
     const response = await fetch(`${apiBase}${path}`, {
       headers: authHeaders(),
@@ -138,15 +139,36 @@ function asFaq(value: unknown): FaqItem | null {
   return { id, question, answer };
 }
 
-function sanitizeHtml(html: string): string {
-  const body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-  const source = body?.[1] ?? html;
+export type LockerLocation = {
+  id: string;
+  name: string;
+  address: string;
+  lat: number | null;
+  lng: number | null;
+};
 
-  return source
-    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
-    .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, "")
-    .replace(/<(iframe|object|embed|link|meta)[^>]*?>[\s\S]*?<\/\1>/gi, "")
-    .replace(/<(iframe|object|embed|link|meta)\b[^>]*\/?>/gi, "")
-    .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/(href|src)\s*=\s*(['"])\s*javascript:[\s\S]*?\2/gi, '$1="#"');
+/** Active lockers, managed on the Lockers page of the admin panel. */
+export async function getLockerLocations(): Promise<LockerLocation[]> {
+  "use cache";
+  cacheLife("minutes");
+
+  const data = await apiGet<unknown>("/locker/coordinates?limit=100");
+  if (!Array.isArray(data)) return [];
+  return data
+    .map((item): LockerLocation | null => {
+      if (!item || typeof item !== "object") return null;
+      const locker = item as Record<string, unknown>;
+      const name = typeof locker.name === "string" ? locker.name.trim() : "";
+      if (!name) return null;
+      const coordinates = (locker.location as { coordinates?: unknown } | undefined)?.coordinates;
+      const [lng, lat] = Array.isArray(coordinates) ? coordinates.map(Number) : [];
+      return {
+        id: typeof locker._id === "string" ? locker._id : name,
+        name,
+        address: typeof locker.address === "string" ? locker.address.trim() : "",
+        lat: Number.isFinite(lat) ? lat : null,
+        lng: Number.isFinite(lng) ? lng : null,
+      };
+    })
+    .filter((item): item is LockerLocation => item !== null);
 }

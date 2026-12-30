@@ -12,7 +12,8 @@ import {
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getFeatures, type FeatureIcon } from "@/data/features";
+import { type FeatureIcon } from "@/data/features";
+import { getSection } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
 
 const icons: Record<FeatureIcon, LucideIcon> = {
@@ -26,8 +27,8 @@ const icons: Record<FeatureIcon, LucideIcon> = {
   languages: Languages,
 };
 
-export function Features({ locale }: { locale: Locale }) {
-  const copy = getFeatures(locale);
+export async function Features({ locale }: { locale: Locale }) {
+  const copy = await getSection("features", locale);
 
   return (
     <section
@@ -44,7 +45,7 @@ export function Features({ locale }: { locale: Locale }) {
         />
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {copy.items.map((item, index) => {
-            const Icon = icons[item.icon];
+            const Icon = icons[item.icon as FeatureIcon] ?? QrCode;
             return (
               <li key={item.title} className="h-full">
                 <Reveal

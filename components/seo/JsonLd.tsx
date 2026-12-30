@@ -1,17 +1,16 @@
-import { getFaq } from "@/data/faq";
-import { getFeatures } from "@/data/features";
 import { toPricingPlans } from "@/data/pricing";
-import { getSeo } from "@/data/seo";
+import { getSection } from "@/lib/content";
 import { getLocalizedFaqs, getPlans } from "@/lib/api";
 import type { Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 
 export async function JsonLd({ locale }: { locale: Locale }) {
-  const seo = getSeo(locale);
+  const seo = await getSection("seo", locale);
+  const settings = await getSection("settings", locale);
   const remoteFaqs = await getLocalizedFaqs(locale);
-  const faqItems = remoteFaqs ?? getFaq(locale).items;
+  const faqItems = remoteFaqs ?? (await getSection("faq", locale)).items;
   const plans = toPricingPlans((await getPlans()) ?? [], locale);
-  const features = getFeatures(locale);
+  const features = await getSection("features", locale);
 
   const graph = {
     "@context": "https://schema.org",
@@ -22,7 +21,8 @@ export async function JsonLd({ locale }: { locale: Locale }) {
         name: site.name,
         url: site.url,
         logo: `${site.url}/images/favicon.png`,
-        email: site.email,
+        email: settings.email,
+        sameAs: settings.socials.map((social) => social.href),
         description: seo.description,
       },
       {

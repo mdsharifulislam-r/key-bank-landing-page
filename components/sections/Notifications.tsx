@@ -2,12 +2,12 @@ import { Container } from "@/components/ui/Container";
 import { Float } from "@/components/ui/Float";
 import { PhoneMockup } from "@/components/ui/PhoneMockup";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getNotifications } from "@/data/notifications";
+import { getSection } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
 import Image from "next/image";
 
-export function Notifications({ locale }: { locale: Locale }) {
-  const copy = getNotifications(locale);
+export async function Notifications({ locale }: { locale: Locale }) {
+  const copy = await getSection("notifications", locale);
   const left = copy.cards.slice(0, 2);
   const right = copy.cards.slice(2);
 

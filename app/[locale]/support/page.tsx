@@ -22,7 +22,7 @@ import { getFaq } from "@/data/faq";
 import { getSupport, type SupportTopicIcon } from "@/data/support";
 import { getLocalizedFaqs, type FaqItem } from "@/lib/api";
 import { hasLocale } from "@/lib/i18n";
-import { site } from "@/lib/site";
+import { getSection } from "@/lib/content";
 import { localizeHref } from "@/lib/utils";
 
 const topicIcons: Record<SupportTopicIcon, LucideIcon> = {
@@ -39,10 +39,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(locale)) return { robots: { index: false, follow: false } };
-  const copy = getSupport(locale);
+  const copy = (await getSection("seo", locale)).pages.support;
   return {
-    title: copy.metaTitle,
-    description: copy.metaDescription,
+    title: copy.title,
+    description: copy.description,
     alternates: { canonical: `/${locale}/support` },
   };
 }
@@ -55,7 +55,8 @@ export default async function SupportPage({
   const { locale } = await params;
   if (!hasLocale(locale)) notFound();
   const copy = getSupport(locale);
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(copy.mailSubject)}`;
+  const { email } = await getSection("settings", locale);
+  const mailto = `mailto:${email}?subject=${encodeURIComponent(copy.mailSubject)}`;
 
   const remoteFaqs = await getLocalizedFaqs(locale);
   const faqs: FaqItem[] =
@@ -133,7 +134,7 @@ export default async function SupportPage({
                 className="mt-6 inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-base font-semibold transition hover:border-primary-400"
               >
                 <Mail className="h-5 w-5 text-primary-300" aria-hidden="true" />
-                {site.email}
+                {email}
               </a>
               <h3 className="mt-8 text-sm font-semibold text-white">{copy.includeTitle}</h3>
               <ul className="mt-3 grid gap-2 text-sm text-white/75 sm:grid-cols-2">

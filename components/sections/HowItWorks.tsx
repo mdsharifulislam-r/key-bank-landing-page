@@ -1,11 +1,11 @@
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getHowItWorks } from "@/data/how-it-works";
+import { getSection } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
 
-export function HowItWorks({ locale }: { locale: Locale }) {
-  const copy = getHowItWorks(locale);
+export async function HowItWorks({ locale }: { locale: Locale }) {
+  const copy = await getSection("how-it-works", locale);
 
   return (
     <section

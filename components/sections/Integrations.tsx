@@ -2,7 +2,7 @@ import { CreditCard, Nfc, QrCode, Radio, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getIntegrations } from "@/data/integrations";
+import { getSection } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
 
 const icons: Record<string, LucideIcon> = {
@@ -13,8 +13,8 @@ const icons: Record<string, LucideIcon> = {
   paypal: Wallet,
 };
 
-export function Integrations({ locale }: { locale: Locale }) {
-  const copy = getIntegrations(locale);
+export async function Integrations({ locale }: { locale: Locale }) {
+  const copy = await getSection("integrations", locale);
 
   return (
     <section aria-labelledby="integrations-heading" className="bg-mist py-20 sm:py-24">

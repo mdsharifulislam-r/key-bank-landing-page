@@ -9,7 +9,7 @@ import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/ui/PageHero";
 import { getAccountDeletion } from "@/data/account-deletion";
 import { hasLocale } from "@/lib/i18n";
-import { site } from "@/lib/site";
+import { getSection } from "@/lib/content";
 
 export async function generateMetadata({
   params,
@@ -18,10 +18,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(locale)) return { robots: { index: false, follow: false } };
-  const copy = getAccountDeletion(locale);
+  const copy = (await getSection("seo", locale)).pages.accountDeletion;
   return {
-    title: copy.metaTitle,
-    description: copy.metaDescription,
+    title: copy.title,
+    description: copy.description,
     alternates: { canonical: `/${locale}/account-deletion` },
   };
 }
@@ -34,7 +34,8 @@ export default async function AccountDeletionPage({
   const { locale } = await params;
   if (!hasLocale(locale)) notFound();
   const copy = getAccountDeletion(locale);
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(copy.mailSubject)}&body=${encodeURIComponent(copy.mailBody)}`;
+  const { email } = await getSection("settings", locale);
+  const mailto = `mailto:${email}?subject=${encodeURIComponent(copy.mailSubject)}&body=${encodeURIComponent(copy.mailBody)}`;
 
   return (
     <>
@@ -48,8 +49,8 @@ export default async function AccountDeletionPage({
             </ButtonLink>
             <p className="text-sm text-white/70">
               {copy.emailLabel}{" "}
-              <a href={`mailto:${site.email}`} className="font-semibold text-white underline decoration-primary-400 underline-offset-4">
-                {site.email}
+              <a href={`mailto:${email}`} className="font-semibold text-white underline decoration-primary-400 underline-offset-4">
+                {email}
               </a>
             </p>
           </div>
@@ -126,11 +127,11 @@ export default async function AccountDeletionPage({
               </div>
               <p className="mt-3 text-sm leading-6 text-white/75">{copy.partialBody}</p>
               <a
-                href={`mailto:${site.email}`}
+                href={`mailto:${email}`}
                 className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-300 hover:text-primary-200"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
-                {site.email}
+                {email}
               </a>
             </section>
           </div>

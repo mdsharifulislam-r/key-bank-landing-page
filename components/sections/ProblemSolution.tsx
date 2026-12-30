@@ -2,11 +2,11 @@ import { Check, X } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getProblem } from "@/data/problem";
+import { getSection } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
 
-export function ProblemSolution({ locale }: { locale: Locale }) {
-  const copy = getProblem(locale);
+export async function ProblemSolution({ locale }: { locale: Locale }) {
+  const copy = await getSection("problem", locale);
 
   return (
     <section aria-labelledby="problem-heading" className="bg-mist py-20 sm:py-28">

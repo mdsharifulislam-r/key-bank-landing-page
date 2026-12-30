@@ -1,12 +1,12 @@
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { FaqList } from "@/components/sections/FaqList";
-import { getFaq } from "@/data/faq";
+import { getSection } from "@/lib/content";
 import { getLocalizedFaqs, type FaqItem } from "@/lib/api";
 import type { Locale } from "@/lib/i18n";
 
 export async function Faq({ locale }: { locale: Locale }) {
-  const copy = getFaq(locale);
+  const copy = await getSection("faq", locale);
   const remote = await getLocalizedFaqs(locale);
   const items: FaqItem[] =
     remote ??

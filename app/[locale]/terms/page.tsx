@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LegalPage } from "@/components/legal/LegalPage";
-import { getLegal } from "@/data/legal";
+import { getSection } from "@/lib/content";
 import { hasLocale } from "@/lib/i18n";
 
 export async function generateMetadata({
@@ -11,7 +11,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(locale)) return { robots: { index: false, follow: false } };
-  const copy = getLegal(locale).terms;
+  const copy = (await getSection("seo", locale)).pages.terms;
   return {
     title: copy.title,
     description: copy.description,

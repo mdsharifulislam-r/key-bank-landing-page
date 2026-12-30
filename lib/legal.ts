@@ -1,7 +1,9 @@
 import { cacheLife } from "next/cache";
 import { privacyHtml, termsHtml } from "@/data/legal-content";
 import { getDisclaimer } from "@/lib/api";
+import { getSection } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
+import { site } from "@/lib/site";
 
 export type LegalType = "terms" | "privacy";
 export type TocItem = { id: string; title: string };
@@ -29,7 +31,9 @@ export async function getLegalDocument(
 
   const remote = await getDisclaimer(type);
   const useRemote = !!remote && plainText(remote).length >= MIN_API_TEXT_LENGTH;
-  const source = useRemote ? remote : type === "terms" ? termsHtml : privacyHtml;
+  const bundled = type === "terms" ? termsHtml : privacyHtml;
+  const { email } = await getSection("settings", locale);
+  const source = useRemote ? remote : bundled.replaceAll(site.email, email);
 
   // Site-relative links ("/privacy") → this locale ("/en/privacy").
   let html = source.replace(/href="\/(?!\/|en\/|ar\/|fr\/)/g, `href="/${locale}/`);

@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { MEDIA_PATH, mediaOrigins } from "./lib/media";
 
 const nextConfig: NextConfig = {
   // Self-contained server bundle for the Docker image (see Dockerfile).
@@ -10,6 +11,16 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     dangerouslyAllowSVG: true,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    // Images uploaded from the admin panel (see lib/media.ts).
+    remotePatterns: mediaOrigins.map((origin) => {
+      const url = new URL(origin);
+      return {
+        protocol: url.protocol.replace(":", "") as "http" | "https",
+        hostname: url.hostname,
+        port: url.port,
+        pathname: `${MEDIA_PATH}**`,
+      };
+    }),
   },
   turbopack: {
     root: path.join(process.cwd()),

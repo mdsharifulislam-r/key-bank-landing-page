@@ -4,13 +4,14 @@ import { Container } from "@/components/ui/Container";
 import { PhoneMockup } from "@/components/ui/PhoneMockup";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getPricing, toPricingPlans } from "@/data/pricing";
+import { toPricingPlans } from "@/data/pricing";
+import { getSection } from "@/lib/content";
 import { getPlans } from "@/lib/api";
 import type { Locale } from "@/lib/i18n";
-import { cn, formatUsd } from "@/lib/utils";
+import { cn, formatUsd, localizeHref } from "@/lib/utils";
 
 export async function Pricing({ locale }: { locale: Locale }) {
-  const copy = getPricing(locale);
+  const copy = await getSection("pricing", locale);
   const plans = toPricingPlans((await getPlans()) ?? [], locale);
 
   return (
@@ -72,7 +73,7 @@ export async function Pricing({ locale }: { locale: Locale }) {
                   </ul>
                 ) : null}
                 <ButtonLink
-                  href={`/${locale}#download`}
+                  href={localizeHref(locale, copy.ctaHref)}
                   variant="primary"
                   className="mt-8 w-full"
                 >

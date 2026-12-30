@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Poppins } from "next/font/google";
 import { notFound } from "next/navigation";
-import { getSeo } from "@/data/seo";
+import { getSection } from "@/lib/content";
 import { getDirection, hasLocale, locales, type Locale } from "@/lib/i18n";
 import { site } from "@/lib/site";
 import "../globals.css";
@@ -37,7 +37,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const safe: Locale = hasLocale(locale) ? locale : "en";
-  const seo = getSeo(safe);
+  const seo = await getSection("seo", safe);
 
   const image = {
     url: `${site.url}/opengraph-image`,

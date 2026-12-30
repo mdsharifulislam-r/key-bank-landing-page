@@ -1,10 +1,10 @@
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
-import { getStats } from "@/data/stats";
+import { getSection } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
 
-export function Stats({ locale }: { locale: Locale }) {
-  const copy = getStats(locale);
+export async function Stats({ locale }: { locale: Locale }) {
+  const copy = await getSection("stats", locale);
 
   return (
     <section aria-labelledby="trust-heading" className="border-y border-navy/5 bg-white">

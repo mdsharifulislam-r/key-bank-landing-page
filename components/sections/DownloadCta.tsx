@@ -2,11 +2,11 @@ import { Container } from "@/components/ui/Container";
 import { PhoneMockup } from "@/components/ui/PhoneMockup";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { StoreBadges } from "@/components/ui/StoreBadges";
-import { getDownload } from "@/data/download";
+import { getSection } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
 
-export function DownloadCta({ locale }: { locale: Locale }) {
-  const copy = getDownload(locale);
+export async function DownloadCta({ locale }: { locale: Locale }) {
+  const copy = await getSection("download", locale);
 
   return (
     <section id="download" aria-labelledby="download-heading" className="scroll-mt-28 bg-mist py-8 sm:py-12">

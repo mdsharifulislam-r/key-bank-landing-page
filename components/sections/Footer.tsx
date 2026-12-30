@@ -1,10 +1,10 @@
 import { Logo } from "@/components/ui/Logo";
-import { getFooter } from "@/data/footer";
+import { getSection } from "@/lib/content";
 import type { Locale } from "@/lib/i18n";
 import { localizeHref } from "@/lib/utils";
 
-export function Footer({ locale }: { locale: Locale }) {
-  const copy = getFooter(locale);
+export async function Footer({ locale }: { locale: Locale }) {
+  const copy = await getSection("footer", locale);
 
   return (
     <footer className="bg-navy text-white">
@@ -17,6 +17,7 @@ export function Footer({ locale }: { locale: Locale }) {
             <a className="block hover:text-primary-300" href={`mailto:${copy.email}`}>
               {copy.email}
             </a>
+            {copy.address ? <p className="text-white/70">{copy.address}</p> : null}
             {copy.phone ? (
               <a className="block hover:text-primary-300" href={copy.phoneHref}>
                 {copy.phone}

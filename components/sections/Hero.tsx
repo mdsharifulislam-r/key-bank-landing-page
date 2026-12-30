@@ -5,11 +5,12 @@ import { Float } from "@/components/ui/Float";
 import { PhoneMockup } from "@/components/ui/PhoneMockup";
 import { Reveal } from "@/components/ui/Reveal";
 import { StoreBadges } from "@/components/ui/StoreBadges";
-import { getHero } from "@/data/hero";
+import { getSection } from "@/lib/content";
+import { localizeHref } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n";
 
-export function Hero({ locale }: { locale: Locale }) {
-  const copy = getHero(locale);
+export async function Hero({ locale }: { locale: Locale }) {
+  const copy = await getSection("hero", locale);
 
   return (
     <section id="home" aria-labelledby="hero-heading" className="relative overflow-hidden">
@@ -47,8 +48,8 @@ export function Hero({ locale }: { locale: Locale }) {
           <p className="mt-6 max-w-xl text-base leading-7 text-navy/75 sm:text-lg">{copy.line1}</p>
           <p className="mt-3 max-w-xl text-base leading-7 text-navy/75 sm:text-lg">{copy.line2}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href={`/${locale}#download`}>{copy.download}</ButtonLink>
-            <ButtonLink href={`/${locale}#how-it-works`} variant="secondary">
+            <ButtonLink href={localizeHref(locale, copy.downloadHref)}>{copy.download}</ButtonLink>
+            <ButtonLink href={localizeHref(locale, copy.watchHref)} variant="secondary">
               <Play className="h-4 w-4 fill-current" aria-hidden="true" />
               {copy.watch}
             </ButtonLink>
