@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { getAccountDeletion } from "@/data/account-deletion";
+import { getContactForm } from "@/data/contact-form";
 import { getDownload } from "@/data/download";
 import { getFaq } from "@/data/faq";
 import { getFeatures } from "@/data/features";
@@ -78,6 +79,7 @@ export const sectionDefaults = {
   testimonials: getTestimonials,
   faq: getFaq,
   newsletter: getNewsletter,
+  "contact-form": getContactForm,
   footer: (locale: Locale) => ({
     ...getFooter(locale),
     email: "" as string,
