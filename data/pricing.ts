@@ -6,10 +6,12 @@ export type PricingPlan = {
   name: string;
   description: string;
   price: number;
-  currency: "USD";
   periodLabel: string;
   cadence: string;
   features: string[];
+  badge: string;
+  highlight: boolean;
+  promoLabel: string;
 };
 
 type PeriodCopy = {
@@ -19,8 +21,8 @@ type PeriodCopy = {
 
 const periods: Record<Locale, Record<string, PeriodCopy>> = {
   en: {
-    day: { label: "/day", cadence: "Billed per day" },
-    daily: { label: "/day", cadence: "Billed per day" },
+    day: { label: "/24 hours", cadence: "Billed per 24 hours" },
+    daily: { label: "/24 hours", cadence: "Billed per 24 hours" },
     week: { label: "/week", cadence: "Billed per week" },
     weekly: { label: "/week", cadence: "Billed per week" },
     month: { label: "/month", cadence: "Billed monthly" },
@@ -31,8 +33,8 @@ const periods: Record<Locale, Record<string, PeriodCopy>> = {
     annually: { label: "/year", cadence: "Billed yearly" },
   },
   ar: {
-    day: { label: "/يوم", cadence: "يُحاسب عن كل يوم" },
-    daily: { label: "/يوم", cadence: "يُحاسب عن كل يوم" },
+    day: { label: "/24 ساعة", cadence: "يُحاسب كل 24 ساعة" },
+    daily: { label: "/24 ساعة", cadence: "يُحاسب كل 24 ساعة" },
     week: { label: "/أسبوع", cadence: "يُحاسب عن كل أسبوع" },
     weekly: { label: "/أسبوع", cadence: "يُحاسب عن كل أسبوع" },
     month: { label: "/شهر", cadence: "يُحاسب شهرياً" },
@@ -43,8 +45,8 @@ const periods: Record<Locale, Record<string, PeriodCopy>> = {
     annually: { label: "/سنة", cadence: "يُحاسب سنوياً" },
   },
   fr: {
-    day: { label: "/jour", cadence: "Facturé à la journée" },
-    daily: { label: "/jour", cadence: "Facturé à la journée" },
+    day: { label: "/24 h", cadence: "Facturé par tranche de 24 h" },
+    daily: { label: "/24 h", cadence: "Facturé par tranche de 24 h" },
     week: { label: "/semaine", cadence: "Facturé à la semaine" },
     weekly: { label: "/semaine", cadence: "Facturé à la semaine" },
     month: { label: "/mois", cadence: "Facturé au mois" },
@@ -62,7 +64,11 @@ const pricing = {
     title: "Duration packages",
     description: "Start with a single turnover or keep a locker on a longer plan.",
     cta: "Get the App",
-    paymentNote: "Pay securely with Stripe or PayPal.",
+    currency: "AED",
+    perUnit: "per locker compartment",
+    note: "All prices are in UAE dirhams (AED) and apply per locker compartment.",
+    highlightLabel: "Best Value",
+    paymentNote: "Pay securely by card with Stripe.",
     screenAlt: "KeyBank duration packages screen with daily, weekly, and yearly plans",
     unavailable: "Plans are unavailable right now. Please try again in a moment.",
   },
@@ -71,7 +77,11 @@ const pricing = {
     title: "باقات المدة",
     description: "ابدأ بإقامة واحدة أو أبقِ الخزانة على خطة أطول.",
     cta: "حمّل التطبيق",
-    paymentNote: "ادفع بأمان عبر Stripe أو PayPal.",
+    currency: "AED",
+    perUnit: "لكل حجيرة خزانة",
+    note: "جميع الأسعار بالدرهم الإماراتي (AED) ولكل حجيرة خزانة.",
+    highlightLabel: "القيمة الأفضل",
+    paymentNote: "ادفع بأمان بالبطاقة عبر Stripe.",
     screenAlt: "شاشة باقات المدة في KeyBank للخطط اليومية والأسبوعية والسنوية",
     unavailable: "الباقات غير متاحة الآن. حاول مرة أخرى بعد قليل.",
   },
@@ -80,7 +90,11 @@ const pricing = {
     title: "Forfaits de durée",
     description: "Commencez par une seule rotation ou gardez un casier sur une formule plus longue.",
     cta: "Obtenir l'application",
-    paymentNote: "Payez en sécurité avec Stripe ou PayPal.",
+    currency: "AED",
+    perUnit: "par compartiment de casier",
+    note: "Tous les prix sont en dirhams des EAU (AED) et s'entendent par compartiment de casier.",
+    highlightLabel: "Meilleure offre",
+    paymentNote: "Paiement sécurisé par carte avec Stripe.",
     screenAlt: "Écran des forfaits KeyBank : formules au jour, à la semaine et à l'année",
     unavailable: "Les forfaits sont indisponibles pour le moment. Réessayez dans un instant.",
   },
@@ -102,10 +116,12 @@ export function toPricingPlans(plans: ApiPlan[], locale: Locale): PricingPlan[] 
       name: plan.name,
       description: plan.description,
       price: plan.price,
-      currency: "USD",
       periodLabel: period?.label ?? (plan.recurring ? `/${plan.recurring}` : ""),
       cadence: period?.cadence ?? plan.recurring,
       features: plan.features,
+      badge: plan.badge,
+      highlight: plan.highlight,
+      promoLabel: plan.promoLabel,
     };
   });
 }

@@ -11,9 +11,11 @@ import { cn, localizeHref } from "@/lib/utils";
 export function NavbarClient({
   locale,
   copy,
+  logoSrc,
 }: {
   locale: Locale;
   copy: SectionData<"navigation">;
+  logoSrc?: string;
 }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -58,7 +60,7 @@ export function NavbarClient({
       </a>
       <div className="mx-auto flex h-[4.5rem] w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a href={`/${locale}#home`} className="shrink-0 rounded-xl" aria-label="KeyBank">
-          <Logo />
+          <Logo src={logoSrc} />
         </a>
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">

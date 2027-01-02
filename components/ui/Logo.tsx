@@ -4,14 +4,16 @@ import { cn } from "@/lib/utils";
 export function Logo({
   className,
   tone = "dark",
+  src = "/images/logo.png",
 }: {
   className?: string;
   tone?: "dark" | "light";
+  src?: string;
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <Image
-        src="/images/logo.png"
+        src={src || "/images/logo.png"}
         alt=""
         width={36}
         height={36}

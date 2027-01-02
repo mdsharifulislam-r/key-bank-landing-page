@@ -28,6 +28,9 @@ export type ApiPlan = {
   price: number;
   recurring: string;
   features: string[];
+  badge: string;
+  highlight: boolean;
+  promoLabel: string;
 };
 
 function authHeaders(): HeadersInit {
@@ -70,6 +73,10 @@ function asPlan(value: unknown): ApiPlan | null {
     price,
     recurring: typeof plan.recurring === "string" ? plan.recurring.trim().toLowerCase() : "",
     features,
+    badge: typeof plan.badge === "string" ? plan.badge.trim() : "",
+    highlight: plan.highlight === true,
+    promoLabel:
+      plan.promoActive === true && typeof plan.promoLabel === "string" ? plan.promoLabel.trim() : "",
   };
 }
 

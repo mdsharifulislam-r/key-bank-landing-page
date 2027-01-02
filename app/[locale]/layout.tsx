@@ -37,7 +37,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const safe: Locale = hasLocale(locale) ? locale : "en";
-  const seo = await getSection("seo", safe);
+  const [seo, settings] = await Promise.all([getSection("seo", safe), getSection("settings", safe)]);
+  const favicon = settings.favicon || "/images/favicon.png";
 
   const image = {
     url: `${site.url}/opengraph-image`,
@@ -60,8 +61,9 @@ export async function generateMetadata({
       images: [image.url],
     },
     icons: {
-      icon: [{ url: "/images/favicon.png", type: "image/png" }],
-      apple: [{ url: "/images/favicon.png" }],
+      icon: [{ url: favicon }],
+      shortcut: [{ url: favicon }],
+      apple: [{ url: favicon }],
     },
     robots: {
       index: true,

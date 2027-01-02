@@ -23,9 +23,11 @@ export type HomeSectionKey = (typeof homeSectionKeys)[number];
 
 export type SocialLink = { label: string; href: string };
 
-/** Contact details, store links and social profiles. Shared by every language. */
+/** Branding, contact details, store links and social profiles. Shared by every language. */
 export function getSettingsDefaults() {
   return {
+    favicon: "/images/favicon.png" as string,
+    logo: "/images/logo.png" as string,
     email: site.email as string,
     phone: site.phone as string,
     address: "" as string,

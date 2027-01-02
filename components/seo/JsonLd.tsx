@@ -45,7 +45,7 @@ export async function JsonLd({ locale }: { locale: Locale }) {
                 "@type": "Offer",
                 name: plan.name,
                 price: String(plan.price),
-                priceCurrency: plan.currency,
+                priceCurrency: "AED",
                 description: [plan.description, plan.features.join(", "), plan.cadence]
                   .filter(Boolean)
                   .join(". "),

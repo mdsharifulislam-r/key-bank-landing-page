@@ -11,8 +11,12 @@ export function localizeHref(locale: string, href: string): string {
   return href;
 }
 
-export function formatUsd(amount: number): string {
+/** "AED 1,199": whole amounts without decimals, Latin digits with a thousands separator. */
+export function formatMoney(amount: number, currency = "AED"): string {
   const rounded = Math.round(amount * 100) / 100;
-  const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
-  return `$${text}`;
+  const text = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: Number.isInteger(rounded) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(rounded);
+  return `${currency} ${text}`;
 }

@@ -4,13 +4,16 @@ import type { Locale } from "@/lib/i18n";
 import { localizeHref } from "@/lib/utils";
 
 export async function Footer({ locale }: { locale: Locale }) {
-  const copy = await getSection("footer", locale);
+  const [copy, settings] = await Promise.all([
+    getSection("footer", locale),
+    getSection("settings", locale),
+  ]);
 
   return (
     <footer className="bg-navy text-white">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.3fr_2fr] lg:px-8">
         <div>
-          <Logo tone="light" />
+          <Logo tone="light" src={settings.logo} />
           <p className="mt-4 max-w-sm text-sm leading-6 text-white/70">{copy.description}</p>
           <div className="mt-6 space-y-1 text-sm text-white/80">
             <p className="font-semibold text-white">{copy.contactLabel}</p>

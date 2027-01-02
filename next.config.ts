@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
       };
     }),
   },
+  // Pages link the favicon chosen in the admin panel; this covers clients that only ask for /favicon.ico.
+  async redirects() {
+    return [{ source: "/favicon.ico", destination: "/images/favicon.png", permanent: false }];
+  },
   turbopack: {
     root: path.join(process.cwd()),
     rules: {
