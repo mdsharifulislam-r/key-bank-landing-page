@@ -1,14 +1,7 @@
 import { getCopy, type Locale } from "@/lib/i18n";
 
-export type FeatureIcon =
-  | "properties"
-  | "codes"
-  | "share"
-  | "alerts"
-  | "activity"
-  | "gps"
-  | "hardware"
-  | "languages";
+/** Any key from components/ui/BrandIcon.tsx; the admin panel can pick from the full set. */
+export type FeatureIcon = string;
 
 type FeatureCopy = {
   eyebrow: string;
